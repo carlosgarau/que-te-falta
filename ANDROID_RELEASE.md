@@ -50,6 +50,8 @@ Desde Android Studio se puede ejecutar en un teléfono o emulador. En Windows ta
 
 ## Publicación automatizada
 
-La acción manual «Preparar Android para Google Play» genera un `.aab` firmado de la versión 1.0.3. La clave privada se conserva fuera del repositorio y GitHub solo recibe una copia cifrada como secreto.
+La acción manual «Preparar Android para Google Play» genera un `.aab` firmado. Los valores predeterminados son la versión 1.0.5 y el código 5; deben incrementarse en cada lanzamiento. La clave privada se conserva fuera del repositorio y GitHub solo recibe una copia cifrada como secreto.
 
-Cuando exista la aplicación en Play Console y esté preparada la cuenta de servicio, añade el secreto `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` y ejecuta la misma acción con `upload_to_play=true` para subirla como borrador a pruebas internas.
+La acción permite subir un borrador al canal interno o al de producción. Para producción, el lanzamiento se queda como borrador: después hay que completar y revisar la ficha en Play Console y enviarlo manualmente a revisión. No se inicia un despliegue automático a usuarios.
+
+Para subirlo desde GitHub Actions, ejecuta «Preparar Android para Google Play» en la rama que contiene la versión deseada, usa un código de versión nuevo y activa `upload_to_play`. El canal `production` lo sube como borrador; `internal` sirve para pruebas. La acción requiere estos secretos configurados en el entorno `google-play`: `ANDROID_GOOGLE_SERVICES_JSON`, `ANDROID_UPLOAD_KEYSTORE_BASE64`, `ANDROID_UPLOAD_KEYSTORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` y, si se sube a Play, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`.
