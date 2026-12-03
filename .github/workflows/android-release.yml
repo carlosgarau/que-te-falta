@@ -6,13 +6,26 @@ on:
       version_code:
         description: "Código entero de versión Android"
         required: true
-        default: "4"
+        default: "5"
+        type: string
+      version_name:
+        description: "Nombre de versión"
+        required: true
+        default: "1.0.5"
         type: string
       upload_to_play:
-        description: "Subir el AAB a pruebas internas de Google Play"
+        description: "Subir el AAB como borrador a Google Play"
         required: true
         default: false
         type: boolean
+      track:
+        description: "Canal de Google Play"
+        required: true
+        default: internal
+        type: choice
+        options:
+          - internal
+          - production
 
 permissions:
   contents: read
@@ -28,7 +41,7 @@ jobs:
     timeout-minutes: 50
     environment: google-play
     env:
-      ANDROID_VERSION_NAME: "1.0.4"
+      ANDROID_VERSION_NAME: ${{ inputs.version_name }}
       ANDROID_VERSION_CODE: ${{ inputs.version_code }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
@@ -173,12 +186,12 @@ jobs:
         if: ${{ inputs.upload_to_play }}
         run: gem install fastlane --no-document
 
-      - name: Subir a pruebas internas
+      - name: Subir borrador a Google Play
         if: ${{ inputs.upload_to_play }}
         run: |
           fastlane supply \
             --aab "$AAB_PATH" \
-            --track internal \
+            --track "${{ inputs.track }}" \
             --release_status draft \
             --json_key "$PLAY_JSON" \
             --package_name app.quetefalta.mobile \
